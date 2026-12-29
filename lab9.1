@@ -1,0 +1,76 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+
+using namespace std;
+
+string cleanWord(const string& raw) {
+    string res = "";
+    for (int i = 0; i < raw.length(); i++) {
+        if (raw[i] != ' ' && raw[i] != '\r') {
+            res += raw[i];
+        }
+    }
+    return res;
+}
+
+int countInLine(const string& str, const string& target) {
+    int cnt = 0;
+    string buf = "";
+
+    for (int i = 0; i <= str.length(); i++) {
+        if (i == str.length() || str[i] == ' ' || str[i] == '\r') {
+            if (!buf.empty()) {
+                if (buf == target) {
+                    cnt++;
+                }
+                buf = "";
+            }
+        }
+        else {
+            buf += str[i];
+        }
+    }
+    return cnt;
+}
+
+int processText(ifstream& fin, const string& target) {
+    int total = 0;
+    string row;
+
+    while (getline(fin, row)) {
+        total += countInLine(row, target);
+    }
+    return total;
+}
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+
+    ifstream fin("input.txt");
+    if (!fin.is_open()) {
+        cout << "Ошибка: не удалось открыть файл input.txt" << endl;
+        return 0;
+    }
+
+    string firstLine;
+    if (!getline(fin, firstLine)) {
+        cout << "Ошибка: файл пустой." << endl;
+        fin.close();
+        return 0;
+    }
+
+    string keyWord = cleanWord(firstLine);
+    if (keyWord.empty()) {
+        cout << "Ошибка: в первой строке нет слова." << endl;
+        fin.close();
+        return 0;
+    }
+
+    int ans = processText(fin, keyWord);
+    fin.close();
+
+    cout << "Слово \"" << keyWord << "\" встречается в тексте " << ans << " раз." << endl;
+
+    return 0;
+}
